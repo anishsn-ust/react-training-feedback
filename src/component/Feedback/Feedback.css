@@ -1,0 +1,9 @@
+.feedback-icons {
+    list-style: none;
+}
+
+.feedback-icons li{
+    border: 1px solid #ccc;
+    padding:5px;
+    border-radius: 1px solid #ccc;
+}
