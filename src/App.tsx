@@ -1,26 +1,25 @@
-import { useState } from 'react'
+import { useState } from 'react';
 import './App.css'
-import Feedback from './component/Feedback/Feedback'
-import Acknowledge from './component/Acknowledge/Acknowledge';
-import { feedback } from './service/feedback.service';
+import { useFetch } from './hooks/useFetch';
+import type { Comment } from './model/comment.model';
 
 function App() {
+const [searchText, setSearchText] = useState("");
+let { data, loading, error } = useFetch(`https://jsonplaceholder.typicode.com/todos/${searchText}`);
 
-  const [next, setNext]= useState(false);
-  const [acknowledgeMsg, setAcknowledgeMsg]=useState("")
-  
-  const onFeedBackClick=(label: string)=>{
-    setNext(true);
-    const selectedObj:any= feedback.find((item)=>item.label===label);
-    setAcknowledgeMsg(selectedObj?.message);
-  }
-  
+
   return (
-    <div className='container'>
-    {!next?(<Feedback onFeedBackClick={onFeedBackClick} list={feedback}></Feedback>)
-   :(<Acknowledge msg={acknowledgeMsg}></Acknowledge>)
-  }
-    </div>
+    <>
+      <div className="App">
+        <h1>Fetch Data Example</h1>
+        <input type="text" placeholder='Enter todo id (1-200)' value={searchText} onChange={(e) => (setSearchText(e.target.value))} />
+      </div>
+      {loading ? (<p>Loading...</p>):null}
+      {error && <p>Error: {error}</p>}
+      {data && <div>Todo: { Array.isArray(data) ? data.map((item:Comment) =>(
+        <div key={item?.id}>{item.id} {item.title}</div>
+      )) : <div key={data.id}>{data.id} {data.title}</div>} </div>}
+    </>
   )
 }
 

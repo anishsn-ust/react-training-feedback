@@ -1,38 +1,44 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import App from './App'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vitest } from 'vitest'
+
+// Mock useFetch
+vitest.mock('./hooks/useFetch', () => ({
+  useFetch: (url: string) => {
+    if (url.endsWith('/1')) {
+      return { data: { id: 1, title: 'Test Todo' }, loading: false, error: null };
+    }
+    if (url.endsWith('/error')) {
+      return { data: null, loading: false, error: 'Fetch error' };
+    }
+    return { data: null, loading: true, error: null };
+  }
+}));
 
 describe('App', () => {
-  it('checks the excellent action', async() => {
-    render(<App />)
-    const button = await screen.findByRole("button", {name: /Excellent/i});
-    fireEvent.click(button);
-    const acknknoledgeElm = await screen.findByTestId("msg");
-    expect(acknknoledgeElm).toHaveTextContent("Glad, you had very good experience");
+  it('renders title and input', () => {
+    render(<App />);
+    expect(screen.getByText(/Fetch Data Example/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/Enter todo id/i)).toBeInTheDocument();
+  });
 
-  }),
-   it('checks the Good action', async() => {
-    render(<App />)
-    const button = await screen.findByRole("button", {name: /Good/i});
-    fireEvent.click(button);
-    const acknknoledgeElm = await screen.findByTestId("msg");
-    expect(acknknoledgeElm).toHaveTextContent("Hope, next time you will have better experience");
+  it('shows loading state', () => {
+    render(<App />);
+    expect(screen.queryByText(/Loading.../i)).not.toBeNull();
+  });
 
-  }),
-   it('checks the Average action', async() => {
-    render(<App />)
-    const button = await screen.findByRole("button", {name: /Average/i});
-    fireEvent.click(button);
-    const acknknoledgeElm = await screen.findByTestId("msg");
-    expect(acknknoledgeElm).toHaveTextContent("Thank you for your feedback, we will try to improve");
+  it('shows error state', () => {
+    render(<App />);
+    fireEvent.change(screen.getByPlaceholderText(/Enter todo id/i), { target: { value: 'error' } });
+    expect(screen.getByText(/Error: Fetch error/i)).toBeInTheDocument();
+  });
 
-  }),
-   it('checks the Poor action', async() => {
-    render(<App />)
-    const button = await screen.findByRole("button", {name: /Poor/i});
-    fireEvent.click(button);
-    const acknknoledgeElm = await screen.findByTestId("msg");
-    expect(acknknoledgeElm).toHaveTextContent("Sorry for your bad experience!!");
+  it('shows todo data for valid id', async () => {
+    render(<App />);
+    fireEvent.change(screen.getByPlaceholderText(/Enter todo id/i), { target: { value: '1' } });
+    await waitFor(() => expect(screen.getByText(/Todo:/i)).toBeInTheDocument());
+    expect(screen.getByText(/1 Test Todo/i)).toBeInTheDocument();
+  });
 
-  })
+
 })
